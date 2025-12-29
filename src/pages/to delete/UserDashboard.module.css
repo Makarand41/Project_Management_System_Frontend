@@ -1,0 +1,54 @@
+.container {
+  min-height: 100vh;
+  padding: 32px 40px;
+  background: radial-gradient(
+    1200px 600px at top left,
+    #1f2a44,
+    #0b1220 60%
+  );
+  color: #e5e7eb;
+}
+
+/* Title */
+.container h2 {
+  font-size: 28px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: #f8fafc;
+}
+
+/* Subtitle */
+.container p {
+  font-size: 15px;
+  color: #94a3b8;
+  margin-bottom: 28px;
+}
+
+/* Card-style section (future use friendly) */
+.card {
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 12px;
+  padding: 20px 24px;
+  max-width: 520px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+/* Primary button */
+.primaryBtn {
+  margin-top: 20px;
+  padding: 12px 20px;
+  background: #5b8cff;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s, box-shadow 0.1s;
+}
+
+.primaryBtn:hover {
+  background: #4a7cf0;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 20px rgba(91, 140, 255, 0.35);
+}
