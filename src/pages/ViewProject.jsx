@@ -53,6 +53,25 @@ export default function ViewProject() {
       .then(res => setAttachments(res.data.attachments || []));
   };
 
+  const handleUpdateTask = async (task) => {
+  try {
+    await api.post("/auth/task-update.php", {
+      task_id: task.id,
+      title: task.title,
+      description: task.description,
+      status: task.status,
+      assigned_to: task.assigned_to
+    });
+    fetchTasks();
+    toast.success("Task updated");
+    return true;
+  } catch {
+    toast.error("Failed to update task");
+    return false;
+  }
+};
+
+
   /* 💬 ADD COMMENT */
   const handleAddComment = async (commentText) => {
     try {
@@ -69,22 +88,32 @@ export default function ViewProject() {
     }
   };
 
-  /* 🧩 ADD TASK */
-  const handleAddTask = async (title, description) => {
-    try {
-      await api.post("/auth/task-create.php", {
-        project_id: id,
-        title,
-        description
-      });
-      fetchTasks();
-      toast.success("Task added successfully");
-      return true;
-    } catch (error) {
-      toast.error("Failed to add task");
-      return false;
-    }
-  };
+
+  const handleAddTask = async (title, description, assigned_to) => {
+  await api.post("/auth/task-create.php", {
+    project_id: id,
+    title,
+    description,
+    assigned_to
+  });
+  fetchTasks();
+  return true;
+};
+const handleDeleteTask = async (taskId) => {
+  try {
+    await api.post("/auth/task-delete.php", {
+      task_id: taskId
+    });
+    fetchTasks();
+    toast.success("Task deleted");
+    return true;
+  } catch {
+    toast.error("Failed to delete task");
+    return false;
+  }
+};
+
+
 
   /* 📎 UPLOAD FILE ATTACHMENT */
   const handleUploadFile = async (file) => {
@@ -170,56 +199,82 @@ export default function ViewProject() {
     }
   };
 
-  if (loading) return <p className="p-8">Loading...</p>;
-  if (!project) return <p className="p-8">Project not found</p>;
+  if (loading) return <p className="p-4 sm:p-8">Loading...</p>;
+  if (!project) return <p className="p-4 sm:p-8">Project not found</p>;
 
   return (
-    <div className="flex h-screen bg-gray-100">
+    <div className="flex flex-col md:flex-row h-screen bg-gray-100">
       <AdminSidebar />
       
-      <main className="flex-1 p-8 overflow-auto">
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-2xl font-bold">Project Details</h2>
+      <main className="flex-1 p-4 sm:p-6 md:p-8 overflow-auto">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-0 mb-4 sm:mb-6">
+          <h2 className="text-xl sm:text-2xl font-bold">Project Details</h2>
           <button
             onClick={() => navigate("/admin/projects")}
-            className="text-indigo-600 hover:underline"
+            className="text-indigo-600 hover:underline text-sm sm:text-base"
           >
             ← Back to Projects
           </button>
         </div>
 
         {/* Project Description */}
-        <ProjectDescription project={project} />
+        <div className="mb-6 sm:mb-8">
+          <ProjectDescription project={project} />
+        </div>
 
         {/* Team Members */}
-        <TeamMembers 
-          teamMembers={teamMembers} 
-          projectId={id} 
-          navigate={navigate} 
-        />
+        <div className="mb-6 sm:mb-8">
+          <TeamMembers 
+            teamMembers={teamMembers} 
+            projectId={id} 
+            navigate={navigate} 
+          />
+        </div>
 
         {/* Tasks */}
-        <Tasks 
-          tasks={tasks}
-          onAddTask={handleAddTask}
-        />
+        <div className="mb-6 sm:mb-8">
+
+
+{/* <Tasks
+  tasks={tasks}
+  teamMembers={teamMembers}
+  onAddTask={handleAddTask}
+  onUpdateTask={handleUpdateTask}
+  onDeleteTask={handleDeleteTask}   // 👈 ADD THIS
+/> */}
+<Tasks
+  tasks={tasks}
+  teamMembers={teamMembers}
+  currentUser={currentUser}     // ✅ ADD THIS
+  onAddTask={handleAddTask}
+  onUpdateTask={handleUpdateTask}
+  onDeleteTask={handleDeleteTask}
+/>
+
+
+
+        </div>
 
         {/* Attachments */}
-        <Attachments 
-          attachments={attachments}
-          onUploadFile={handleUploadFile}
-          onAddLink={handleAddLink}
-          onDeleteAttachment={handleDeleteAttachment}
-        />
+        <div className="mb-6 sm:mb-8">
+          <Attachments 
+            attachments={attachments}
+            onUploadFile={handleUploadFile}
+            onAddLink={handleAddLink}
+            onDeleteAttachment={handleDeleteAttachment}
+          />
+        </div>
 
         {/* Comments */}
-        <Comments 
-          comments={comments}
-          currentUser={currentUser}
-          onAddComment={handleAddComment}
-          onEditComment={handleEditComment}
-          onDeleteComment={handleDeleteComment}
-        />
+        <div className="mb-6 sm:mb-8">
+          <Comments 
+            comments={comments}
+            currentUser={currentUser}
+            onAddComment={handleAddComment}
+            onEditComment={handleEditComment}
+            onDeleteComment={handleDeleteComment}
+          />
+        </div>
       </main>
     </div>
   );
